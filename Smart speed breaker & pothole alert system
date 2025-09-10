@@ -1,0 +1,37 @@
+#include <NewPing.h>
+
+#define TRIG_PIN 9
+#define ECHO_PIN 10
+#define BUZZER_PIN 8
+#define MAX_DISTANCE 100  // Maximum distance to sense (cm)
+#define THRESHOLD_DROP 15 // Threshold drop in cm to detect bump
+
+NewPing sonar(TRIG_PIN, ECHO_PIN, MAX_DISTANCE);
+
+int previousDistance = MAX_DISTANCE;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(BUZZER_PIN, OUTPUT);
+  digitalWrite(BUZZER_PIN, LOW);
+}
+
+void loop() {
+  delay(100);
+  int distance = sonar.ping_cm();
+  if (distance == 0) distance = MAX_DISTANCE; // handle no reading
+
+  Serial.print("Distance: ");
+  Serial.println(distance);
+
+  int drop = previousDistance - distance;
+
+  if (drop > THRESHOLD_DROP) {
+    digitalWrite(BUZZER_PIN, HIGH); // Alert ON
+    Serial.println("Obstacle detected → Buzzer ON");
+  } else {
+    digitalWrite(BUZZER_PIN, LOW);  // Alert OFF
+  }
+
+  previousDistance = distance;
+}
